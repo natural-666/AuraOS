@@ -1,0 +1,74 @@
+# .gitattributes —— 让 git 正确处理本仓库的文件类型
+#
+# 为什么必须有这一份：
+#   1. 本仓库有大量【中文文件名】。Windows 上 git 默认 core.quotepath=true
+#      会把它们显示成 \345\206\205... 这样的八进制转义，git status/diff
+#      几乎不可读，容易误操作。这里关掉转义（等价于 git config core.quotepath false）。
+#   2. 有若干【二进制资产】（字库 .hdf、图片 .png、终端背景 .bin）。
+#      不标记 binary 时，git 会尝试做文本 diff / 自动换行转换，可能损坏文件。
+#   3. 有【跨平台脚本】。shell 脚本必须是 LF，否则在 WSL/Linux 里会因
+#      CRLF 报 "bad interpreter: /bin/bash^M"；PowerShell 脚本则用 CRLF。
+#
+# 说明：本文件只影响 git 的存储与显示，不改变文件内容。
+
+# ---------- 中文文件名：不要在 git 输出里转义 ----------
+# （core.quotepath 是仓库配置，无法在 .gitattributes 里设置；
+#   这里保留注释提醒：克隆后建议执行
+#     git config core.quotepath false）
+
+# ---------- 行尾：统一入库为 LF，检出时按平台 ----------
+* text=auto eol=lf
+
+# Shell / Python：必须 LF
+*.sh    text eol=lf
+*.py    text eol=lf
+*.S     text eol=lf
+*.ld    text eol=lf
+Makefile text eol=lf
+*.mk    text eol=lf
+
+# PowerShell：Windows 上按 CRLF 检出（PS 5.1 对 BOM/行尾敏感）。
+# 注意：本仓库的 .ps1 一律带 UTF-8 BOM，否则 PS 5.1 会把中文注释按 ANSI
+# 解析，直接报语法错误（这是实际踩过的坑）。git 不会剥离 BOM，故这里
+# 只声明行尾；不要加 working-tree-encoding（那是给非 UTF-8 文件做转换用的，
+# 对已经是 UTF-8 的文件只会引入意外）。
+*.ps1   text eol=crlf
+
+# C 源码 / 头文件 / 文档：LF
+*.c     text eol=lf
+*.h     text eol=lf
+*.md    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+
+# ---------- 二进制资产：禁止任何文本处理 ----------
+*.hdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.bmp   binary
+*.ico   binary
+*.ttf   binary
+*.otf   binary
+*.pf2   binary
+*.pack  binary
+*.deb   binary
+*.bgra  binary
+*.bin   binary
+*.iso   binary
+*.img   binary
+*.elf   binary
+*.o     binary
+*.a     binary
+*.efi   binary
+
+# ---------- vendored / 生成物：让 GitHub 语言统计忽略 ----------
+# （本仓库当前不含第三方源码；若将来引入，取消下面注释）
+# 用户态源码/第三方/**  linguist-vendored
+# 内核源码/limine_src/**  linguist-vendored
+
+# 生成物不参与语言统计
+内核源码/AuraOS生成/**  linguist-generated=true
+compile_commands.json   linguist-generated=true

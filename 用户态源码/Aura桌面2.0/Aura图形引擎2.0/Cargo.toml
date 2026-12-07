@@ -1,0 +1,10 @@
+[package]
+name = "aura-graphics-engine-2"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 图形引擎 2.0（no_std / 零分配 / 零 unsafe）"
+
+[lib]
+name = "aura_graphics_engine_2"
+path = "src/lib.rs"
+crate-type = ["rlib"]

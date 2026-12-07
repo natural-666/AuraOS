@@ -1,0 +1,54 @@
+# 【文件名说明】clangd 只识别固定文件名 .clangd（或用户级 clangd/config.yaml）。
+#   本文件已改名为“clangd语言服务器配置文件.yaml”，clangd 不会自动加载它；
+#   当前 IDE 解析依赖根目录的 compile_commands.json（优先级更高）。
+#   若需要它作为回退配置重新生效：
+#       mv "clangd语言服务器配置文件.yaml" .clangd
+#
+# 让 clangd 用内核的真实编译旗标解析裸机代码，
+# 消除因缺 -DARCH_X86_64 导致的 arch_ctx_switch /
+# bare_task_init_frame / SCHED_BAREMETAL_STACK_SIZE 误报。
+# 注意：本文件只影响 IDE 静态分析视图，不改变任何构建结果。
+#
+# 【为什么下面的 -I 是相对路径（相对仓库根）】
+# clangd 在没有 compile_commands.json 时用 "clang <源文件>" 的回退模式解析，
+# 其工作目录是【工作区根目录】（含 内核源码/ 与 用户态源码/ 的那一层），
+# 而不是本文件所在的 内核源码/。
+#   · 写 -I.                → 指向工作区根，找不到内核总契约头（曾因此炸出二十几条误报）
+#   · 写 -I内核源码          → 正确
+#   · 写本机绝对路径        → 本机能用，但会泄露用户名、别人克隆后失效
+# 故统一采用相对仓库根的写法。
+#
+# 【另一条更稳的路】生成 compile_commands.json（clangd 优先使用它，
+# 路径由构建系统给出，搬家不会再坏）。见 scripts/gen_compile_db.py。
+#
+# 下面的路径与 Makefile 的 -I 逐条对应：-I$(SRC_DIR) / -I驱动文件(x86-64) /
+# -IAuraOS生成（原 build） / -I$(APP_DIR)=../用户态源码。
+CompileFlags:
+  Add:
+    # ---- 架构 / 内核宏（与 Makefile CFLAGS 一致）----
+    - -DARCH_X86_64
+    - -DSCHED_STATIC_TASKS=1024
+    # ---- 代码生成相关（仅影响解析，不影响链接）----
+    - -m64
+    - -mno-red-zone
+    - -fno-builtin
+    - -fno-stack-protector
+    # ---- 包含路径 ----
+    # 【2026-12-07 改为相对路径】原先写的是本机绝对路径
+    #   （C:/Users/<用户名>/Desktop/AuraOS/...），提交到公开仓库会泄露用户名，
+    #   而且别人克隆后 100% 失效。
+    # 这里用【相对仓库根】的写法：clangd 的回退模式以工作区根为当前目录，
+    # 故 -I内核源码 这类写法正好命中（原来之所以写绝对路径，是因为误用了
+    # -I. —— 那会指向工作区根而不是 内核源码/）。
+    - "-I内核源码"
+    - "-I内核源码/驱动文件(x86-64)"
+    - "-I内核源码/AuraOS生成"
+    - "-I用户态源码"
+    # ---- 与 Makefile 一致的抑制项，顺手清掉噪音警告 ----
+    - -Wno-unused-function
+    - -Wno-unused-variable
+    - -Wno-int-conversion
+    - -Wno-incompatible-pointer-types
+    - -Wno-discarded-qualifiers
+    - -Wno-address-of-packed-member
+    - -Wno-format

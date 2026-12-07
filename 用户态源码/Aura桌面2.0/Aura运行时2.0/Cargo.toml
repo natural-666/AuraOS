@@ -1,0 +1,13 @@
+[package]
+name = "aura-runtime-2"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 运行时 2.0 —— 内核 FFI / 全屏画布 / 输入 / 帧钟（桌面与各应用共用）"
+
+[lib]
+name = "aura_runtime_2"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

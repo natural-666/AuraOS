@@ -1,0 +1,13 @@
+[package]
+name = "aura-settings-2"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 设置 2.0 —— 设置.c 的 Rust 改造版"
+
+[lib]
+name = "aura_settings_2"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

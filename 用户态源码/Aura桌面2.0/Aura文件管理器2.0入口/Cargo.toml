@@ -1,0 +1,15 @@
+[package]
+name = "aura-files-2-entry"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 文件管理器 2.0 —— 整屏可执行入口"
+
+[lib]
+name = "aura_files_2_entry"
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+aura-files-2 = { path = "../Aura文件管理器2.0" }
+aura-runtime-2 = { path = "../Aura运行时2.0" }
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

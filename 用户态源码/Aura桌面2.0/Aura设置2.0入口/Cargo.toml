@@ -1,0 +1,15 @@
+[package]
+name = "aura-settings-2-entry"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 设置 2.0 —— 整屏可执行入口"
+
+[lib]
+name = "aura_settings_2_entry"
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+aura-settings-2 = { path = "../Aura设置2.0" }
+aura-runtime-2 = { path = "../Aura运行时2.0" }
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

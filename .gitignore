@@ -1,0 +1,116 @@
+# ============================================================================
+# .gitignore — AuraOS
+# ----------------------------------------------------------------------------
+# 原则：**只跟踪源码，不跟踪构建产物**。
+#
+# 为什么要写这个文件而不是 `git add -A` 了事：
+#   仓库根目录下有 ~150MB 内容，其中约 145MB 是编译/打包产物（.o/.elf/.bin/
+#   .iso/.aura/.img）。如果把它们提交进去：
+#     · 每次构建都会产生"未暂存变更"噪声，真正的源码改动被淹没；
+#     · 仓库体积会膨胀十几倍，`git diff`/`git log` 变得难用；
+#     · 二进制产物可以随时重建，提交它们没有价值。
+#   排除后仓库约 5MB，只含源码与必要素材。
+#
+# 注意：**不含任何 remote**。本仓库是纯本地的（见 README 或 开发基线.md），
+#   git 在 init/add/commit/log/diff/checkout 全过程中不访问网络；
+#   只有 push 才联网，而没有 remote 时 push 无处可去。
+# ============================================================================
+
+# ---- 编译产物（内核） ----
+*.o
+*.a
+*.d
+*.map
+内核源码/build/
+# ISO 暂存目录整体是 build_iso.sh 每次 rm -rf 重建的产物，无需逐文件排除
+内核源码/iso/
+
+# ---- 编译产物（应用 / 命令行） ----
+*.elf
+*.aua
+用户态源码/*.o
+命令行源码/*.o
+
+# ---- 镜像与磁盘 ----
+*.iso
+*.img
+# 注：*.bin 不能全局忽略 —— 内核源码/limine/ 下的 limine 引导二进制是
+#   【构建输入】（build_iso.sh 从那里拷进 iso/），必须进仓库；
+#   而 iso/ 下那份是【构建拷贝】，其中 limine-uefi-cd.bin 会被注入 limine.conf
+#   而每次构建都变化 ⇒ 属产物，应排除。
+*.bin
+!内核源码/limine/*.bin
+!内核源码/iso/EFI/BOOT/BOOTX64.EFI
+内核源码/iso/limine/
+内核源码/iso/boot/limine-bios.sys
+# iso/rootfs/rootfs.pack 是 build_iso.sh 每次构建生成的（把 用户态源码/rootfs/ 打成一个 pack）。
+#   【源】用户态源码/rootfs/ 必须进仓库；【产物】内核源码/iso/rootfs/ 必须排除。
+内核源码/iso/rootfs/
+
+# ---- 第三方源码包（素材，非本项目代码）----
+# 本仓库不含第三方源码；保留规则以防有人把上游 tar 包解压到工作区时误提交。
+xfce-*.tar.bz2
+用户态源码/第三方/
+
+# ---- 运行期产物 / 日志 ----
+*.log
+*.ppm
+# 图片一律不入库：构建/调试截图（vm_shot.png 等）都是产物。
+# 文档配图除外 —— docs/ 下只放要展示给读者的图。
+*.png
+!docs/*.png
+*.jpg
+*.jpeg
+
+# ---- 终端背景（.bin）----
+# build_iso.sh 对它是 `if [ -f ]` 判断，缺失即跳过，不影响构建。
+# 若要用图：用 命令行源码/工具/png_to_bg.py 从 png 生成。
+
+# ---- 临时与归档 ----
+_*.py
+_*.sh
+_backup_pre_ring3/
+归档_*.zip
+*.tmp
+*.bak
+
+# ---- Python 缓存 ----
+__pycache__/
+*.pyc
+
+# ---- 三方源码树（含嵌套 .git，git 会把它当子模块导致 commit 失败）----
+#   说明：实际构建用的是 内核源码/limine/ 下的【预编译二进制】
+#   （limine-bios-cd.bin / limine-uefi-cd.bin / BOOTX64.EFI）。
+#   limine_src/ 只是曾经尝试"从源码编译 limine"时的检出，
+#   仅被若干探索性脚本（limine_build.sh / limine_patch.sh / check_env.sh 等）引用，
+#   不参与正常构建流程。排除它同时消除了嵌套 .git 带来的子模块噪音。
+内核源码/limine_src/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+
+# Aura 规则台账的中间产物（每次快照都会重建）
+用户态源码/dt/Aura图形渲染引擎/spec/.tmp/
+
+# ---- 构建输出 / 本地缓存 ----
+# 内核构建产物（Makefile 的 .o / elf / bin / iso 都落在这里）
+内核源码/AuraOS生成/
+# Rust 构建缓存（cargo build 可重建）
+用户态源码/**/target/
+# 本地工作缓存：VM 串口日志、临时校验脚本、构建/打包脚本
+.cache/
+# IDE / 分享包 / 旧截图
+.trae-html-share-packages/
+.screenshots/
+# Debian 包索引缓存（21MB，运行期可再下载）
+用户态源码/.aptidx/
+# 第三方源码树里的构建产物
+用户态源码/第三方/**/target/
+
+# 构建时生成的编译数据库（IDE 用）
+compile_commands.json

@@ -1,0 +1,13 @@
+[package]
+name = "aura-desktop-2"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 桌面主程序 2.0 —— 第 1 代 桌面.c 的 Rust 改造版"
+
+[lib]
+name = "aura_desktop_2"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

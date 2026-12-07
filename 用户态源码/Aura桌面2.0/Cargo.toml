@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "Aura图形引擎2.0",
+    "Aura运行时2.0",
+    "Aura桌面主程序2.0",
+    "Aura任务管理器2.0",
+    "Aura设置2.0",
+    "Aura文件管理器2.0",
+    "Aura图形引擎2.0入口",
+    "Aura任务管理器2.0入口",
+    "Aura设置2.0入口",
+    "Aura文件管理器2.0入口",
+]
+
+# 宿主最终是 no_std 内核用户态程序：panic 一律 abort，不展开。
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true

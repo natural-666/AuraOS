@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential xorriso mtools grub-pc-bin
+
+      - name: 编译内核
+        run: make kernel
+
+      - name: 调度器冒烟测试
+        run: make test
+
+      - name: 校验内核产物
+        run: |
+          test -f 内核源码/AuraOS生成/AuraOS-kernel.elf
+          ls -lh 内核源码/AuraOS生成/AuraOS-kernel.elf

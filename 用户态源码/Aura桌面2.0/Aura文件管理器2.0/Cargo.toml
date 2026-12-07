@@ -1,0 +1,13 @@
+[package]
+name = "aura-files-2"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 文件管理器 2.0 —— 文件管理器.c 的 Rust 改造版"
+
+[lib]
+name = "aura_files_2"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }

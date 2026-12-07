@@ -1,0 +1,15 @@
+[package]
+name = "aura-desktop-2-entry"
+version = "0.1.0"
+edition = "2021"
+description = "Aura 桌面 2.0 的 AuraOS 入口（只做桌面宿主 + 主循环；平台层在 Aura运行时2.0）"
+
+[lib]
+name = "aura_desktop_2_entry"
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+aura-desktop-2 = { path = "../Aura桌面主程序2.0" }
+aura-graphics-engine-2 = { path = "../Aura图形引擎2.0" }
+aura-runtime-2 = { path = "../Aura运行时2.0" }
